@@ -1,0 +1,5 @@
+{
+  "name": "BTEB Result Portal",
+  "description": "A comprehensive portal for BTEB result management, PDF data extraction, and student result tracking with GPA/CGPA calculation.",
+  "requestFramePermissions": []
+}
