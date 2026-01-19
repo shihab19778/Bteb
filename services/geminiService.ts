@@ -16,7 +16,16 @@ export const extractResultData = async (base64Pdf: string) => {
             }
           },
           {
-            text: "Extract student results from this BTEB PDF. Identify Roll, Registration, Name, Semester, GPA, and individual subject grades. If a grade is 'F', mark it as referred. Return an array of objects."
+            text: `Extract ALL student results from this BTEB tabulation sheet. 
+            Format the output as a JSON array of student objects.
+            For each student, identify: 
+            - Roll Number (usually 6 digits)
+            - Registration Number (usually 9-10 digits)
+            - Student Name
+            - GPA (found at the end of the row)
+            - Subjects: An array of {code: string, grade: string, isReferred: boolean}.
+            Note: If a grade is 'F' or the GPA is 0.00, set isReferred to true.
+            Include the Department name if found in the header.`
           }
         ]
       }
@@ -31,7 +40,6 @@ export const extractResultData = async (base64Pdf: string) => {
             roll: { type: Type.STRING },
             registration: { type: Type.STRING },
             name: { type: Type.STRING },
-            semester: { type: Type.STRING },
             gpa: { type: Type.NUMBER },
             department: { type: Type.STRING },
             subjects: {
@@ -47,11 +55,16 @@ export const extractResultData = async (base64Pdf: string) => {
               }
             }
           },
-          required: ["roll", "name", "semester", "gpa", "subjects"]
+          required: ["roll", "name", "gpa", "subjects"]
         }
       }
     }
   });
 
-  return JSON.parse(response.text || "[]");
+  try {
+    return JSON.parse(response.text || "[]");
+  } catch (e) {
+    console.error("Failed to parse AI response:", e);
+    return [];
+  }
 };
